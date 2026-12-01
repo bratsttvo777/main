@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Алимурад — Telegram-боты на заказ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#F3F7FA; --card:#FFFFFF; --ink:#0F2A43; --muted:#4F6579; --line:#D3E0EA;
+  --sky:#2A9DDB; --sky-ink:#0B5F8F; --bubble:#DDF3D0; --bubble-ink:#173A12; --on-sky:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0C1822; --card:#13232F; --ink:#E8F1F7; --muted:#9DB3C4; --line:#24394A;
+    --sky:#4DB6EC; --sky-ink:#7CCBF4; --bubble:#1F4A2A; --bubble-ink:#DDF3D0; --on-sky:#06202F;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0C1822; --card:#13232F; --ink:#E8F1F7; --muted:#9DB3C4; --line:#24394A;
+  --sky:#4DB6EC; --sky-ink:#7CCBF4; --bubble:#1F4A2A; --bubble-ink:#DDF3D0; --on-sky:#06202F;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Unbounded,"Arial Black",system-ui,sans-serif;line-height:1.15;margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-family:Unbounded,sans-serif;font-weight:700;font-size:18px;text-decoration:none}
+.btn{display:inline-block;background:var(--sky);color:var(--on-sky);font-weight:600;text-decoration:none;padding:14px 24px;border-radius:999px;border:0;cursor:pointer;font-size:16px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 72px}
+.hero h1{font-size:clamp(32px,5.2vw,54px);font-weight:700;letter-spacing:-.01em}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:30em;margin:22px 0 30px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;max-width:380px;width:100%;justify-self:center}
+.chat-head{display:flex;align-items:center;gap:10px;padding:4px 4px 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--sky);color:var(--on-sky);display:grid;place-items:center;font-weight:700}
+.chat-head b{display:block;line-height:1.2}.chat-head small{color:var(--muted)}
+.msg{max-width:84%;padding:10px 14px;margin:8px 0;border-radius:18px;font-size:15px;line-height:1.4;opacity:0;transform:translateY(8px);animation:pop .4s forwards}
+.msg.bot{background:var(--paper);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.me{background:var(--bubble);color:var(--bubble-ink);margin-left:auto;border-bottom-right-radius:4px}
+.msg:nth-child(2){animation-delay:.5s}.msg:nth-child(3){animation-delay:1.4s}.msg:nth-child(4){animation-delay:2.3s}.msg:nth-child(5){animation-delay:3.2s}
+@keyframes pop{to{opacity:1;transform:none}}
+/* sections */
+section{padding:56px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(24px,3.6vw,34px);margin-bottom:12px}
+section .sub{color:var(--muted);max-width:36em;margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{margin:0;color:var(--muted);font-size:15.5px}
+.price{font-family:Unbounded,sans-serif;font-size:28px;font-weight:700;margin:6px 0 14px}
+.card ul{margin:0 0 18px;padding-left:18px;color:var(--muted);font-size:15.5px}
+.card.pick{border:2px solid var(--sky)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.steps li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--on-sky);display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:700}
+.steps b{display:block}.steps span{color:var(--muted)}
+.cta{text-align:center}
+.cta .sub{margin-left:auto;margin-right:auto}
+footer{padding:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none;opacity:1;transform:none}html{scroll-behavior:auto}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#top">Алимурад</a>
+    <a class="btn" href="#order" data-tg>Написать в Telegram</a>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Telegram-боты, которые принимают заказы за вас</h1>
+        <p class="lead">Я делаю ботов для магазинов, записи клиентов и рассылок. Вы получаете готового бота и инструкцию, как им пользоваться.</p>
+        <div class="actions">
+          <a class="btn" href="#order" data-tg>Заказать бота</a>
+          <a class="btn ghost" href="#prices">Цены</a>
+        </div>
+      </div>
+      <div class="chat" aria-label="Пример диалога с ботом">
+        <div class="chat-head"><div class="avatar">A</div><div><b>Кофейня «Зерно»</b><small>бот</small></div></div>
+        <div class="msg bot">Привет! Что закажете сегодня?</div>
+        <div class="msg me">Два капучино на 15:00</div>
+        <div class="msg bot">Принято: 2 × капучино, 15:00. Оплатить сейчас или на месте?</div>
+        <div class="msg me">На месте</div>
+      </div>
+    </div>
+
+    <section id="services">
+      <h2>Какого бота сделать</h2>
+      <p class="sub">Выберите задачу — остальное я возьму на себя.</p>
+      <div class="grid">
+        <div class="card"><h3>Бот-магазин</h3><p>Каталог, корзина, приём оплаты и уведомление вам о каждом заказе.</p></div>
+        <div class="card"><h3>Бот для записи</h3><p>Клиенты сами выбирают дату и время, бот напоминает им о визите.</p></div>
+        <div class="card"><h3>Бот для рассылок</h3><p>Сообщения подписчикам по группам, с кнопками и отчётом о доставке.</p></div>
+        <div class="card"><h3>Бот поддержки</h3><p>Отвечает на частые вопросы и передаёт сложные вам.</p></div>
+      </div>
+    </section>
+
+    <section id="prices">
+      <h2>Цены</h2>
+      <p class="sub">Цена фиксируется до начала работы. Скрытых платежей нет.</p>
+      <div class="grid">
+        <div class="card"><h3>Старт</h3><div class="price">5 000 ₽</div>
+          <ul><li>Меню с кнопками</li><li>Ответы на вопросы</li><li>Запуск за 2–3 дня</li></ul>
+          <a class="btn ghost" href="#order" data-tg>Выбрать</a></div>
+        <div class="card pick"><h3>Магазин</h3><div class="price">15 000 ₽</div>
+          <ul><li>Каталог и корзина</li><li>Приём оплаты</li><li>Уведомления о заказах</li></ul>
+          <a class="btn" href="#order" data-tg>Выбрать</a></div>
+        <div class="card"><h3>Под ключ</h3><div class="price">от 30 000 ₽</div>
+          <ul><li>Любая логика под ваш бизнес</li><li>Панель администратора</li><li>Поддержка 1 месяц</li></ul>
+          <a class="btn ghost" href="#order" data-tg>Обсудить</a></div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>Как проходит работа</h2>
+      <p class="sub">Четыре шага от сообщения до работающего бота.</p>
+      <ol class="steps">
+        <li><div><b>Вы пишете мне</b><span>Рассказываете, что должен делать бот.</span></div></li>
+        <li><div><b>Согласуем задачу и цену</b><span>Вы получаете список функций и срок.</span></div></li>
+        <li><div><b>Я делаю и показываю</b><span>Вы тестируете бота и просите правки.</span></div></li>
+        <li><div><b>Запуск и передача</b><span>Бот работает у вас, инструкция в комплекте.</span></div></li>
+      </ol>
+    </section>
+
+    <section id="order" class="cta">
+      <h2>Расскажите, какой бот нужен</h2>
+      <p class="sub">Напишите в Telegram — отвечу в течение дня и назову точную цену.</p>
+      <a class="btn" href="#" data-tg>Написать @k1lgm</a>
+    </section>
+  </main>
+
+  <footer>© Алимурад · Telegram-боты на заказ · <a href="https://t.me/k1lgm" target="_blank" rel="noopener">@k1lgm</a></footer>
+</div>
+<script>
+  // Замените на ваш Telegram-ник без @
+  var TG_USERNAME = "k1lgm";
+  document.querySelectorAll("[data-tg]").forEach(function(a){
+    a.href = "https://t.me/" + TG_USERNAME;
+    a.target = "_blank"; a.rel = "noopener";
+  });
+</script>
+</body>
+</html>
